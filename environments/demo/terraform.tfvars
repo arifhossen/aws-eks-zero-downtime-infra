@@ -1,0 +1,58 @@
+region       = "us-east-1"
+stage        = "demo"
+aws_profile  = "developersandbox"
+organization = "awscd"
+project_name = "eks-demo"
+client       = "lab"
+#Default tags applied to all resources
+project     = "awsday"
+owner       = "aws-community-team"
+cost_center = "awscd-demo-dev-cost"
+managed_by  = "terraform"
+schedule    = "awscd-dev"
+
+cidr_block = "10.0.0.0/16"
+#Public Subnet CIDR Information
+public_subnet_1_cidr = "10.0.1.0/24"
+public_subnet_2_cidr = "10.0.2.0/24"
+
+#Private Subnet CIDR Information
+private_subnet_1_cidr = "10.0.3.0/24"
+private_subnet_2_cidr = "10.0.4.0/24"
+
+#Route Table CIDR Information
+public_route_tbl_cidr_block = "0.0.0.0/0"
+
+#Availability Zone Information
+availability_zone_1 = "us-east-1a"
+availability_zone_2 = "us-east-1b"
+
+#Route 53 Zone ID (placeholder)
+route53_zone_id = "Z00AWSCDDEMO0000000" # Hosted zone name: awscommunityday.io
+
+#Cognito user pool (backend app manages group membership via IRSA)
+cognito_user_pool_id = "us-east-1_AWSCDdemo0"
+
+notification_email = "aws-community-day@example.com"
+
+#GitHub provider credentials (leave empty unless managing GitHub resources)
+github_token = ""
+github_owner = ""
+
+#EKS Cluster Information
+cluster_version     = "1.36"
+node_instance_types = ["t3.large"] # 2 vCPU, 8 GiB RAM price : $0.083 per hour
+node_capacity_type  = "SPOT"       #  SPOT or ON_DEMAND
+node_min            = 1
+node_max            = 3
+node_desired        = 2
+
+#GitHub Actions OIDC / CI role
+manage_github_oidc   = true
+create_oidc_provider = true # set false if the OIDC provider already exists in the account
+
+#Repos allowed to assume the CI role via GitHub OIDC (repo:OWNER/REPO:* subject claims)
+github_subs = [
+  "repo:arifhossen/aws-eks-zero-downtime-frontend:*",
+  "repo:arifhossen/aws-eks-zero-downtime-infra:*",
+]
