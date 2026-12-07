@@ -51,8 +51,10 @@ node_desired        = 2
 manage_github_oidc   = true
 create_oidc_provider = true # Create the account-global GitHub OIDC provider (token.actions.githubusercontent.com); it did not pre-exist
 
-#Repos allowed to assume the CI role via GitHub OIDC (repo:OWNER/REPO:* subject claims)
+#Repos allowed to assume the CI role via GitHub OIDC.
+# These repos have GitHub "immutable subject claims" enabled, so the sub carries
+# owner-ID/repo-ID (repo:OWNER@<ownerId>/REPO@<repoId>:*) instead of repo:OWNER/REPO:*.
 github_subs = [
-  "repo:arifhossen/aws-eks-zero-downtime-frontend:*",
-  "repo:arifhossen/aws-eks-zero-downtime-infra:*",
+  "repo:arifhossen@1300242/aws-eks-zero-downtime-frontend@1481702413:*",
+  "repo:arifhossen@1300242/aws-eks-zero-downtime-infra@1481714181:*",
 ]
