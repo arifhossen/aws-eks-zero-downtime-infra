@@ -40,4 +40,5 @@ module "server_infra" {
   manage_github_oidc   = var.manage_github_oidc
   create_oidc_provider = var.create_oidc_provider
   github_subs          = var.github_subs
+  bedrock_github_subs  = var.bedrock_github_subs
 }

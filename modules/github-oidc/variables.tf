@@ -25,3 +25,10 @@ variable "github_subs" {
   type        = list(string)
   default     = []
 }
+
+variable "bedrock_github_subs" {
+  # Repos allowed to assume the Bedrock-only role (the gitops change bot).
+  description = "Allowed OIDC sub claims for <organization>-gha-bedrock-<stage>; empty = no role"
+  type        = list(string)
+  default     = []
+}

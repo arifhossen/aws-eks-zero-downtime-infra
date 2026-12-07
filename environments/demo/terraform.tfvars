@@ -58,3 +58,12 @@ github_subs = [
   "repo:arifhossen@1300242/aws-eks-zero-downtime-frontend@1481702413:*",
   "repo:arifhossen@1300242/aws-eks-zero-downtime-infra@1481714181:*",
 ]
+
+# GitOps change bot (Bedrock-only role awscd-gha-bedrock-demo), assumed by the gitops
+# repo's ai-gitops-change workflow. Both subject formats are listed so it works whether
+# or not immutable subject claims are on for that repo.
+# Repo ID: gh api repos/arifhossen/aws-eks-zero-downtime-gitops --jq .id
+bedrock_github_subs = [
+  "repo:arifhossen@1300242/aws-eks-zero-downtime-gitops@GITOPS_REPO_ID:*",
+  "repo:arifhossen/aws-eks-zero-downtime-gitops:*",
+]

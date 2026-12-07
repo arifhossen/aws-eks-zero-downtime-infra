@@ -151,3 +151,9 @@ variable "github_subs" {
   type        = list(string)
   default     = []
 }
+
+variable "bedrock_github_subs" {
+  description = "Repos allowed to assume the Bedrock-only GitHub Actions role (gitops change bot)"
+  type        = list(string)
+  default     = []
+}
