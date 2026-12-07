@@ -1,4 +1,4 @@
-region       = "us-east-1"
+region       = "ap-southeast-1"
 stage        = "demo"
 aws_profile  = "developersandbox"
 organization = "awscd"
@@ -24,14 +24,14 @@ private_subnet_2_cidr = "10.0.4.0/24"
 public_route_tbl_cidr_block = "0.0.0.0/0"
 
 #Availability Zone Information
-availability_zone_1 = "us-east-1a"
-availability_zone_2 = "us-east-1b"
+availability_zone_1 = "ap-southeast-1a"
+availability_zone_2 = "ap-southeast-1b"
 
 #Route 53 Zone ID (placeholder)
 route53_zone_id = "Z00AWSCDDEMO0000000" # Hosted zone name: awscommunityday.io
 
 #Cognito user pool (backend app manages group membership via IRSA)
-cognito_user_pool_id = "us-east-1_AWSCDdemo0"
+cognito_user_pool_id = "ap-southeast-1_AWSCDdemo0"
 
 notification_email = "aws-community-day@example.com"
 
@@ -49,7 +49,7 @@ node_desired        = 2
 
 #GitHub Actions OIDC / CI role
 manage_github_oidc   = true
-create_oidc_provider = true # set false if the OIDC provider already exists in the account
+create_oidc_provider = false # OIDC provider already exists account-wide (one per account); role trust uses the computed ARN
 
 #Repos allowed to assume the CI role via GitHub OIDC (repo:OWNER/REPO:* subject claims)
 github_subs = [
