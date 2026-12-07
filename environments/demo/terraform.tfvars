@@ -49,7 +49,7 @@ node_desired        = 2
 
 #GitHub Actions OIDC / CI role
 manage_github_oidc   = true
-create_oidc_provider = false # OIDC provider already exists account-wide (one per account); role trust uses the computed ARN
+create_oidc_provider = true # Create the account-global GitHub OIDC provider (token.actions.githubusercontent.com); it did not pre-exist
 
 #Repos allowed to assume the CI role via GitHub OIDC (repo:OWNER/REPO:* subject claims)
 github_subs = [
