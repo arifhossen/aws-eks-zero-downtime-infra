@@ -131,3 +131,37 @@ resource "aws_iam_role_policy" "backend_cognito" {
     }]
   })
 }
+
+# AI canary analyst (Argo Rollouts analysis Job in <org>-<stage>, SA canary-analyst).
+# Calls Claude on Amazon Bedrock (bedrock-mantle endpoint) to explain each canary step.
+# Used by gitops repo apps/frontend/components/ai-canary (role awscd-irsa-canary-analyst-demo).
+module "irsa_canary_analyst" {
+  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
+  version = "~> 5.0"
+
+  role_name = "${var.organization}-irsa-canary-analyst-${var.stage}"
+
+  oidc_providers = {
+    main = {
+      provider_arn               = module.eks.oidc_provider_arn
+      namespace_service_accounts = ["${var.organization}-${var.stage}:canary-analyst"]
+    }
+  }
+  tags = { Stage = var.stage }
+}
+
+resource "aws_iam_role_policy" "canary_analyst_bedrock" {
+  name = "${var.organization}-canary-analyst-bedrock-${var.stage}"
+  role = module.irsa_canary_analyst.iam_role_name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      # Messages API on bedrock-mantle. Model access itself is granted per account in
+      # the Bedrock console (Model access). Narrow Resource to model ARNs if required.
+      Sid      = "ClaudeOnBedrock"
+      Effect   = "Allow"
+      Action   = ["bedrock-mantle:CreateInference"]
+      Resource = "*"
+    }]
+  })
+}

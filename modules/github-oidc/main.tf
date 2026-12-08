@@ -75,3 +75,52 @@ resource "aws_iam_role_policy" "ecr" {
   role   = aws_iam_role.gha_ecr.id
   policy = data.aws_iam_policy_document.ecr.json
 }
+
+# ---------------------------------------------------------------------------
+# GitOps change bot: GitHub Actions in the gitops repo assume this role to call
+# Claude on Amazon Bedrock (workflow .github/workflows/ai-gitops-change.yml).
+# Bedrock only: it cannot touch ECR or the cluster. Created when bedrock_github_subs is set.
+# ---------------------------------------------------------------------------
+data "aws_iam_policy_document" "bedrock_trust" {
+  count = length(var.bedrock_github_subs) > 0 ? 1 : 0
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    principals {
+      type        = "Federated"
+      identifiers = [local.provider_arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "${local.provider_host}:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+    condition {
+      test     = "StringLike"
+      variable = "${local.provider_host}:sub"
+      values   = var.bedrock_github_subs
+    }
+  }
+}
+
+resource "aws_iam_role" "gha_bedrock" {
+  count              = length(var.bedrock_github_subs) > 0 ? 1 : 0
+  name               = "${var.organization}-gha-bedrock-${var.stage}"
+  assume_role_policy = data.aws_iam_policy_document.bedrock_trust[0].json
+  tags               = { Purpose = "github-actions-bedrock", Stage = var.stage }
+}
+
+resource "aws_iam_role_policy" "gha_bedrock" {
+  count = length(var.bedrock_github_subs) > 0 ? 1 : 0
+  name  = "${var.organization}-gha-bedrock-${var.stage}-invoke"
+  role  = aws_iam_role.gha_bedrock[0].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "ClaudeOnBedrock"
+      Effect   = "Allow"
+      Action   = ["bedrock-mantle:CreateInference"]
+      Resource = "*"
+    }]
+  })
+}

@@ -39,3 +39,7 @@ output "loki_bucket" { value = aws_s3_bucket.loki.bucket }
 output "tempo_bucket" { value = aws_s3_bucket.tempo.bucket }
 output "loki_app_role_arn" { value = module.irsa_loki.iam_role_arn }
 output "tempo_app_role_arn" { value = module.irsa_tempo.iam_role_arn }
+
+output "canary_analyst_role_arn" {
+  value = module.irsa_canary_analyst.iam_role_arn
+}

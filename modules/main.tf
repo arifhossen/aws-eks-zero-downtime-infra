@@ -91,4 +91,5 @@ module "github_oidc" {
   organization         = var.organization
   stage                = var.stage
   github_subs          = var.github_subs
+  bedrock_github_subs  = var.bedrock_github_subs
 }
