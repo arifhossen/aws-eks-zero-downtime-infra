@@ -64,6 +64,6 @@ github_subs = [
 # or not immutable subject claims are on for that repo.
 # Repo ID: gh api repos/arifhossen/aws-eks-zero-downtime-gitops --jq .id
 bedrock_github_subs = [
-  "repo:arifhossen@1300242/aws-eks-zero-downtime-gitops@GITOPS_REPO_ID:*",
+  "repo:arifhossen@1300242/aws-eks-zero-downtime-gitops@1481701521:*",
   "repo:arifhossen/aws-eks-zero-downtime-gitops:*",
 ]
