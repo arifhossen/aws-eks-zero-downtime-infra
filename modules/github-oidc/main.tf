@@ -116,11 +116,25 @@ resource "aws_iam_role_policy" "gha_bedrock" {
   role  = aws_iam_role.gha_bedrock[0].id
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Sid      = "ClaudeOnBedrock"
-      Effect   = "Allow"
-      Action   = ["bedrock-mantle:CreateInference"]
-      Resource = "*"
-    }]
+    Statement = [
+      {
+        # bedrock-runtime + Global inference profile (the routing ap-southeast-1 offers):
+        # needs the profile and the foundation model in every region it routes to.
+        Sid    = "InvokeClaudeViaInferenceProfiles"
+        Effect = "Allow"
+        Action = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+        Resource = [
+          "arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/global.anthropic.claude-*",
+          "arn:aws:bedrock:*::foundation-model/anthropic.claude-*",
+          "arn:aws:bedrock:::foundation-model/anthropic.claude-*",
+        ]
+      },
+      {
+        Sid      = "ClaudeInAmazonBedrockMantle"
+        Effect   = "Allow"
+        Action   = ["bedrock-mantle:CreateInference"]
+        Resource = "*"
+      },
+    ]
   })
 }

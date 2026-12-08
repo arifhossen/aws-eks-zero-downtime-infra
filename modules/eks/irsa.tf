@@ -133,8 +133,33 @@ resource "aws_iam_role_policy" "backend_cognito" {
 }
 
 # AI canary analyst (Argo Rollouts analysis Job in <org>-<stage>, SA canary-analyst).
-# Calls Claude on Amazon Bedrock (bedrock-mantle endpoint) to explain each canary step.
+# Calls Claude on Amazon Bedrock to explain each canary step.
 # Used by gitops repo apps/frontend/components/ai-canary (role awscd-irsa-canary-analyst-demo).
+# Invoke Claude on Bedrock. ap-southeast-1 serves Claude Opus 5.5 through the Global
+# cross-region inference profile on bedrock-runtime, which needs InvokeModel on the
+# profile AND on the foundation model in every region it routes to (global FM ARNs
+# have an empty region). bedrock-mantle is kept for regions that serve the model there.
+locals {
+  claude_bedrock_statements = [
+    {
+      Sid    = "InvokeClaudeViaInferenceProfiles"
+      Effect = "Allow"
+      Action = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+      Resource = [
+        "arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/global.anthropic.claude-*",
+        "arn:aws:bedrock:*::foundation-model/anthropic.claude-*",
+        "arn:aws:bedrock:::foundation-model/anthropic.claude-*",
+      ]
+    },
+    {
+      Sid      = "ClaudeInAmazonBedrockMantle"
+      Effect   = "Allow"
+      Action   = ["bedrock-mantle:CreateInference"]
+      Resource = "*"
+    },
+  ]
+}
+
 module "irsa_canary_analyst" {
   source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
   version = "~> 5.0"
@@ -154,14 +179,7 @@ resource "aws_iam_role_policy" "canary_analyst_bedrock" {
   name = "${var.organization}-canary-analyst-bedrock-${var.stage}"
   role = module.irsa_canary_analyst.iam_role_name
   policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      # Messages API on bedrock-mantle. Model access itself is granted per account in
-      # the Bedrock console (Model access). Narrow Resource to model ARNs if required.
-      Sid      = "ClaudeOnBedrock"
-      Effect   = "Allow"
-      Action   = ["bedrock-mantle:CreateInference"]
-      Resource = "*"
-    }]
+    Version   = "2012-10-17"
+    Statement = local.claude_bedrock_statements
   })
 }
