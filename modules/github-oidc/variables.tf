@@ -23,5 +23,4 @@ variable "github_subs" {
   #   standard subject format: repo:OWNER/REPO:*
   description = "Allowed OIDC sub claims"
   type        = list(string)
-  default     = []
 }
