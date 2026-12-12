@@ -15,6 +15,19 @@ module "eks" {
   # Additional SG on the control-plane ENIs.
   cluster_additional_security_group_ids = var.cluster_additional_security_group_ids
 
+  # VPC CNI pods share the node SG. Without this, kube-proxy forwarding from the ELB
+  # NodePort to a pod on the other node is dropped (about half the requests time out).
+  node_security_group_additional_rules = {
+    ingress_self_all = {
+      description = "Node to node and pod to pod, all ports"
+      protocol    = "-1"
+      from_port   = 0
+      to_port     = 0
+      type        = "ingress"
+      self        = true
+    }
+  }
+
   enable_irsa                              = true
   enable_cluster_creator_admin_permissions = true
 
